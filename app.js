@@ -2,11 +2,29 @@ let carrito = [];
 let stripe;
 let elements;
 
+/* ======================
+   INICIAR STRIPE
+====================== */
+async function iniciarStripe() {
+  const res = await fetch("https://dulces-backend.onrender.com/config");
+  const data = await res.json();
+
+  stripe = Stripe(data.publishableKey);
+}
+
+iniciarStripe();
+
+/* ======================
+   AGREGAR PRODUCTOS
+====================== */
 function agregar(nombre, precio) {
   carrito.push({ nombre, precio });
   render();
 }
 
+/* ======================
+   RENDER CARRITO
+====================== */
 function render() {
   const lista = document.getElementById("carrito");
   lista.innerHTML = "";
@@ -24,7 +42,9 @@ function render() {
   document.getElementById("total").textContent = total;
 }
 
-// Abrir pago
+/* ======================
+   ABRIR PAGO
+====================== */
 async function abrirPago() {
   if (carrito.length === 0) {
     alert("Carrito vacío");
@@ -33,16 +53,19 @@ async function abrirPago() {
 
   document.getElementById("pago").classList.remove("hidden");
 
-  const res = await fetch("/create-payment-intent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ carrito })
-  });
+  const res = await fetch(
+    "https://dulces-backend.onrender.com/create-payment-intent",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ carrito })
+    }
+  );
 
   const data = await res.json();
 
-  
-const stripe = Stripe("pk_live_51T4M20FgtNqAHTMVi02lvSbsw64sZJwD0o6ZUfzfDCTLcDjQjsocrxNgbWD1nZq73tCt3WpRupGRQMr7aZAuCzfr00JUZ6QpgK");
   elements = stripe.elements({
     clientSecret: data.clientSecret
   });
@@ -67,8 +90,12 @@ const stripe = Stripe("pk_live_51T4M20FgtNqAHTMVi02lvSbsw64sZJwD0o6ZUfzfDCTLcDjQ
       }
     });
 }
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js')
-    .then(() => console.log('SW registrado'))
-    .catch(err => console.error('Error SW:', err));
+
+/* ======================
+   SERVICE WORKER
+====================== */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => console.log("SW registrado"))
+    .catch(err => console.error("Error SW:", err));
 }
